@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PodcastApp - Discover Amazing Shows</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <h1 class="logo">🎧 PodcastApp</h1>
+        <div class="search-container">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search podcasts..."
+          />
+          <button id="searchBtn" class="search-btn">Search</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="container">
+        <section class="filters">
+          <h2>Filter by Genre:</h2>
+          <div class="filter-buttons">
+            <button class="filter-btn active" data-genre="all">
+              All Genres
+            </button>
+            <button class="filter-btn" data-genre="technology">
+              Technology
+            </button>
+            <button class="filter-btn" data-genre="business">Business</button>
+            <button class="filter-btn" data-genre="health">Health</button>
+            <button class="filter-btn" data-genre="lifestyle">Lifestyle</button>
+            <button class="filter-btn" data-genre="innovation">
+              Innovation
+            </button>
+            <button class="filter-btn" data-genre="entrepreneurship">
+              Entrepreneurship
+            </button>
+          </div>
+        </section>
+
+        <section class="podcast-grid" id="podcastGrid">
+          <!-- Podcast cards will be dynamically inserted here -->
+        </section>
+      </div>
+    </main>
+
+    <!-- Modal for podcast details -->
+    <div id="podcastModal" class="modal" aria-hidden="true" role="dialog">
+      <div class="modal-overlay" id="modalOverlay"></div>
+      <div class="modal-content" role="document">
+        <button class="modal-close" id="modalClose" aria-label="Close modal">
+          &times;
+        </button>
+        <div class="modal-body">
+          <div class="modal-header">
+            <img
+              id="modalCoverImage"
+              class="modal-cover"
+              src=""
+              alt="Podcast cover"
+            />
+            <div class="modal-info">
+              <h2 id="modalTitle" class="modal-title"></h2>
+              <div id="modalGenres" class="modal-genres"></div>
+              <p id="modalLastUpdated" class="modal-updated"></p>
+            </div>
+          </div>
+          <div class="modal-description">
+            <p id="modalDescription"></p>
+          </div>
+          <div class="modal-seasons">
+            <h3>Seasons</h3>
+            <div id="modalSeasonsList" class="seasons-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="container">
+        <p>&copy; 2025 PodcastApp. Discover your next favorite show.</p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
