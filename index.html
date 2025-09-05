@@ -3,92 +3,67 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PodcastApp - Discover Amazing Shows</title>
+    <title>PodcastApp</title>
     <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
   </head>
   <body>
-    <header class="header">
-      <div class="container">
-        <h1 class="logo">🎧 PodcastApp</h1>
-        <div class="search-container">
-          <input
-            type="text"
-            id="searchInput"
-            class="search-input"
-            placeholder="Search podcasts..."
-          />
-          <button id="searchBtn" class="search-btn">Search</button>
-        </div>
+    <header class="app-header">
+      <div class="logo">
+        <span>
+          <strong>PodcastApp</strong>
+          <i class="fa-solid fa-microphone"></i>
+        </span>
+      </div>
+      <div class="user-icon">
+        <i class="fa-solid fa-user"></i>
       </div>
     </header>
 
-    <main class="main">
-      <div class="container">
-        <section class="filters">
-          <h2>Filter by Genre:</h2>
-          <div class="filter-buttons">
-            <button class="filter-btn active" data-genre="all">
-              All Genres
-            </button>
-            <button class="filter-btn" data-genre="technology">
-              Technology
-            </button>
-            <button class="filter-btn" data-genre="business">Business</button>
-            <button class="filter-btn" data-genre="health">Health</button>
-            <button class="filter-btn" data-genre="lifestyle">Lifestyle</button>
-            <button class="filter-btn" data-genre="innovation">
-              Innovation
-            </button>
-            <button class="filter-btn" data-genre="entrepreneurship">
-              Entrepreneurship
-            </button>
-          </div>
-        </section>
-
-        <section class="podcast-grid" id="podcastGrid">
-          <!-- Podcast cards will be dynamically inserted here -->
-        </section>
+    <section class="filters">
+      <label for="genre">Filter by:</label>
+      <div class="filter-row">
+        <select id="genre">
+          <option value="all">All Genres</option>
+        </select>
+        <select id="sort">
+          <option value="recent">Recently Updated</option>
+        </select>
       </div>
-    </main>
+    </section>
 
-    <!-- Modal for podcast details -->
-    <div id="podcastModal" class="modal" aria-hidden="true" role="dialog">
-      <div class="modal-overlay" id="modalOverlay"></div>
-      <div class="modal-content" role="document">
-        <button class="modal-close" id="modalClose" aria-label="Close modal">
-          &times;
-        </button>
-        <div class="modal-body">
-          <div class="modal-header">
-            <img
-              id="modalCoverImage"
-              class="modal-cover"
-              src=""
-              alt="Podcast cover"
-            />
-            <div class="modal-info">
-              <h2 id="modalTitle" class="modal-title"></h2>
-              <div id="modalGenres" class="modal-genres"></div>
-              <p id="modalLastUpdated" class="modal-updated"></p>
-            </div>
-          </div>
-          <div class="modal-description">
-            <p id="modalDescription"></p>
-          </div>
-          <div class="modal-seasons">
-            <h3>Seasons</h3>
-            <div id="modalSeasonsList" class="seasons-list"></div>
-          </div>
+    <div id="podcastModal" class="modal hidden">
+      <div class="modal-content">
+        <span class="close-btn">&times;</span>
+
+        <h2 id="modalTitle"></h2>
+
+        <div class="modal-cover" id="modalCover"></div>
+
+        <div class="modal-info">
+          <h3>Description</h3>
+          <p id="modalDescription"></p>
+
+          <h3>Genre</h3>
+          <div id="modalGenres" class="tags"></div>
+
+          <p class="updated" id="modalUpdated"></p>
         </div>
+
+        <h3 id="modalSectionTitle">Seasons</h3>
+        <div id="modalSeasons" class="season-list"></div>
       </div>
     </div>
 
-    <footer class="footer">
-      <div class="container">
-        <p>&copy; 2025 PodcastApp. Discover your next favorite show.</p>
-      </div>
-    </footer>
+    <section id="podcastGrid" class="grid"></section>
 
-    <script src="script.js"></script>
+    <script type="module" src="functions.js"></script>
   </body>
 </html>
