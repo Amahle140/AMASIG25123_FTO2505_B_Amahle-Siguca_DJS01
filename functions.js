@@ -4,37 +4,16 @@ import { Modal } from './modal.js';
 const grid = document.getElementById('podcastGrid');
 const genreSelect = document.getElementById('genre');
 
-const genreMap = {};
-genres.forEach(g => {
-  genreMap[g.id] = g.title;
-});
+// Build a map of genreId → genreName
+const genreMap = genres.reduce((map, g) => {
+  map[g.id] = g.title;
+  return map;
+}, {});
 
-const podcastModal = new Modal('podcastModal', {genreMap, podcasts});
+// Modal instance
+const podcastModal = new Modal('podcastModal', { genreMap, podcasts });
 
-/**
- * Creates a DOM element with given options.
- * @param {string} tag - HTML tag name.
- * @param {Object} [options={}] - Element options: className, content, attrs, children, events.
- * @returns {HTMLElement}
- */
-function createElement(tag, options = {}) {
-  const el = document.createElement(tag);
-  if (options.className) el.className = options.className;
-  if (options.content) el.innerHTML = options.content;
-  if (options.attrs) {
-    for (const [key, value] of Object.entries(options.attrs)) {
-      el.setAttribute(key, value);
-    }
-  }
-  if (options.children) options.children.forEach(child => el.appendChild(child));
-  if (options.events) {
-    for (const [event, handler] of Object.entries(options.events)) {
-      el.addEventListener(event, handler);
-    }
-  }
-  return el;
-}
-
+// Format date for "Updated today / yesterday / X days ago"
 function formatDate(isoString) {
   const date = new Date(isoString);
   const now = new Date();
@@ -47,83 +26,68 @@ function formatDate(isoString) {
   return `Updated on ${date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
-    day: 'numeric'
+    day: 'numeric',
   })}`;
 }
 
+// Build tags for genres
 function createTags(genreIds = []) {
-  const tagContainer = createElement('div', { className: 'tags' });
-  genreIds.forEach(id => {
+  return genreIds.map(id => {
     const name = genreMap[id] || `Genre ${id}`;
-    const tag = createElement('span', { className: 'tag', content: name });
-    tagContainer.appendChild(tag);
-  });
-  return tagContainer;
+    return `<span class="tag">${name}</span>`;
+  }).join('');
 }
 
-/**
- * Opens modal for given item.
- * @param {Object} item - Podcast or genre data.
- * @param {'podcast'|'genre'} [type='podcast']
- */
+// Open modal (podcast or genre)
 function openModal(item, type = 'podcast') {
   podcastModal.open(item, type === 'genre');
 }
 
-/**
- * Creates a podcast or genre card element.
- * @param {Object} item
- * @param {'podcast'|'genre'} [type='podcast']
- * @returns {HTMLElement}
- */
+// Create card for podcast or genre
 function createCard(item, type = 'podcast') {
   if (type === 'podcast') {
-    const cover = createElement('div', {
-      className: 'cover',
-      children: [createElement('img', { attrs: { src: item.image, alt: `${item.title} Cover` } })]
-    });
-    const title = createElement('h3', { content: item.title });
-    const meta = createElement('p', { className: 'meta', content: `📅 ${item.seasons} seasons` });
-    const tags = createTags(item.genres);
-    const updated = createElement('p', { className: 'updated', content: formatDate(item.updated) });
-
-    return createElement('div', {
-      className: 'card',
-      children: [cover, title, meta, tags, updated],
-      events: { click: () => openModal(item, 'podcast') }
-    });
+    return `
+      <div class="card" data-type="podcast" data-id="${item.id}">
+        <div class="cover">
+          <img src="${item.image}" alt="${item.title} Cover">
+        </div>
+        <h3>${item.title}</h3>
+        <p class="meta">📅 ${item.seasons} seasons</p>
+        <div class="tags">${createTags(item.genres)}</div>
+        <p class="updated">${formatDate(item.updated)}</p>
+      </div>
+    `;
   } else {
-    const title = createElement('h3', { content: item.title });
-    const desc = createElement('p', { content: item.description });
-
-    return createElement('div', {
-      className: 'card genre-card',
-      children: [title, desc],
-      events: { click: () => openModal(item, 'genre') }
-    });
+    return `
+      <div class="card genre-card" data-type="genre" data-id="${item.id}">
+        <h3>${item.title}</h3>
+        <p>${item.description}</p>
+      </div>
+    `;
   }
 }
 
-/**
- * Renders a list of items into the grid.
- * @param {Object[]} items
- * @param {'podcast'|'genre'} [type='podcast']
- */
+// Render items inside the grid
 function renderItems(items, type = 'podcast') {
-  grid.innerHTML = '';
   if (items.length === 0) {
-    grid.appendChild(createElement('p', { content: 'No items found.' }));
+    grid.innerHTML = `<p>No items found.</p>`;
     return;
   }
-  items.forEach(item => grid.appendChild(createCard(item, type)));
+  grid.innerHTML = items.map(item => createCard(item, type)).join('');
+
+  // Add event listeners AFTER rendering
+  grid.querySelectorAll('.card').forEach(card => {
+    const id = card.dataset.id;
+    const type = card.dataset.type;
+    const item = (type === 'podcast')
+      ? podcasts.find(p => p.id == id)
+      : genres.find(g => g.id == id);
+
+    card.addEventListener('click', () => openModal(item, type));
+  });
 }
 
-/**
- * Filters podcasts by genre.
- * @param {Object[]} items
- * @param {string} genreId
- * @returns {Object[]}
- */
+// Filter podcasts by genre
 function filterByGenre(items, genreId) {
   if (genreId === 'all') return items;
   const id = Number(genreId);
@@ -131,15 +95,16 @@ function filterByGenre(items, genreId) {
   return items.filter(item => item.genres.includes(id));
 }
 
+// Populate the dropdown with genres
 function populateGenreFilter() {
-  genreSelect.innerHTML = `<option value="all">All Genres</option>`;
-  genres.forEach(g => {
-    const option = createElement('option', { content: g.title, attrs: { value: g.id } });
-    genreSelect.appendChild(option);
-  });
+  genreSelect.innerHTML = `
+    <option value="all">All Genres</option>
+    ${genres.map(g => `<option value="${g.id}">${g.title}</option>`).join('')}
+  `;
 }
 
-genreSelect.addEventListener('change', (e) => {
+// Event: change dropdown → filter
+genreSelect.addEventListener('change', e => {
   const filtered = filterByGenre(podcasts, e.target.value);
   renderItems(filtered, 'podcast');
 });
